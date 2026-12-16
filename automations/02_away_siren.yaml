@@ -1,0 +1,20 @@
+# ПРИМЕР по документации, не проверялся. Имена сущностей замените на свои.
+- id: away_person_in_yard
+  alias: Охрана, человек во дворе в режиме «никого нет дома»
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.yard_person_occupancy
+      to: "on"
+  conditions:
+    - condition: state
+      entity_id: input_boolean.away_mode
+      state: "on"
+  actions:
+    - action: siren.turn_on
+      target:
+        entity_id: siren.hallway
+    - action: persistent_notification.create
+      data:
+        title: Охрана
+        message: Камера увидела человека во дворе.

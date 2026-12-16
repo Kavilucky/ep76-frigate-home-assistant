@@ -1,0 +1,25 @@
+# Frigate для связки с Home Assistant. Выпуск L5 канала @ByteAutomate_AI.
+# Составлено по документации Frigate 0.18, на живом железе и камерах не запускалось.
+# Брокер MQTT здесь не поднимается: Frigate подключается к Mosquitto внутри Home Assistant.
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:0.18.4   # в 0.18.4 закрыта уязвимость обхода входа, не берите версии старее
+    restart: unless-stopped
+    shm_size: "256mb"                  # для нескольких камер увеличьте, см. документацию
+    environment:
+      FRIGATE_RTSP_USER: ${RTSP_USER:?укажите RTSP_USER в файле .env}
+      FRIGATE_RTSP_PASSWORD: ${RTSP_PASSWORD:?укажите RTSP_PASSWORD в файле .env}
+      FRIGATE_CAM_IP: ${CAM_IP:?укажите CAM_IP в файле .env}
+      FRIGATE_MQTT_HOST: ${MQTT_HOST:?укажите MQTT_HOST в файле .env}
+      FRIGATE_MQTT_USER: ${MQTT_USER:?укажите MQTT_USER в файле .env}
+      FRIGATE_MQTT_PASSWORD: ${MQTT_PASSWORD:?укажите MQTT_PASSWORD в файле .env}
+    volumes:
+      - ./config:/config
+      - ./storage:/media/frigate       # объём диска считайте заранее
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    ports:
+      - "8971:8971"                    # интерфейс и API со входом по паролю, только домашняя сеть
+      # Порт 5000 (без пароля) наружу не публикуется. Порт 8971 на роутере не пробрасывать.

@@ -1,0 +1,4 @@
+# Режим «никого нет дома» для автоматизации 2. Добавьте в configuration.yaml.
+input_boolean:
+  away_mode:
+    name: Никого нет дома

@@ -1,0 +1,15 @@
+# ПРИМЕР по документации, не проверялся. Имена сущностей замените на свои.
+- id: person_notify_phone
+  alias: Человек во дворе, уведомление на телефон
+  mode: single
+  max_exceeded: silent
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.yard_person_occupancy
+      to: "on"
+  actions:
+    - action: notify.mobile_app_PHONE
+      data:
+        message: Камера увидела человека во дворе
+    - delay:
+        seconds: 60

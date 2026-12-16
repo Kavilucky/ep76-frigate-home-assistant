@@ -1,0 +1,63 @@
+# Одна камера «gate», поиск только людей, зона двора «yard». Формат Frigate 0.18, не запускался.
+mqtt:
+  enabled: true
+  host: "{FRIGATE_MQTT_HOST}"          # адрес Home Assistant в домашней сети
+  port: 1883
+  user: "{FRIGATE_MQTT_USER}"
+  password: "{FRIGATE_MQTT_PASSWORD}"
+  topic_prefix: frigate
+
+# Без TLS: Home Assistant не подключится к самоподписанному сертификату.
+# Пароль идёт по домашней сети открытым текстом, для доступа извне используйте VPN.
+tls:
+  enabled: false
+
+# Только для проверки. Для постоянной работы CPU-детектор документацией не рекомендуется.
+detectors:
+  cpu1:
+    type: cpu
+    num_threads: 3
+
+cameras:
+  gate:
+    ffmpeg:
+      inputs:
+        # Пути stream1 / stream2 у каждой камеры свои: смотрите паспорт камеры.
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@{FRIGATE_CAM_IP}:554/stream2
+          roles: [detect]
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@{FRIGATE_CAM_IP}:554/stream1
+          roles: [record]
+    detect:
+      enabled: true                    # по умолчанию выключено
+      width: 1280
+      height: 720
+      fps: 5
+    objects:
+      track:
+        - person
+      filters:
+        person:
+          min_score: 0.6
+          threshold: 0.75
+    zones:
+      yard:                            # координаты в долях кадра, поправьте под свою сцену
+        coordinates: 0.10,0.40,0.90,0.40,0.95,0.95,0.05,0.95
+        objects:
+          - person
+    record:
+      enabled: true
+      motion:
+        days: 3
+      alerts:
+        retain:
+          days: 14
+          mode: motion
+      detections:
+        retain:
+          days: 14
+          mode: motion
+    snapshots:
+      enabled: true
+      bounding_box: true
+      retain:
+        default: 7

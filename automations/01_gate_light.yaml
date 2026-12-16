@@ -1,0 +1,25 @@
+# ПРИМЕР по документации, не проверялся. Имена сущностей замените на свои.
+- id: gate_person_light_after_sunset
+  alias: Калитка, свет у входа при человеке после заката
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.yard_person_occupancy
+      to: "on"
+  conditions:
+    - condition: state
+      entity_id: sun.sun
+      state: below_horizon
+  actions:
+    - action: light.turn_on
+      target:
+        entity_id: light.entrance
+    - wait_for_trigger:
+        - trigger: state
+          entity_id: binary_sensor.yard_person_occupancy
+          to: "off"
+          for:
+            minutes: 2
+    - action: light.turn_off
+      target:
+        entity_id: light.entrance
